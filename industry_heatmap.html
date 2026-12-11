@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>行业热度时序热力图</title>
+<link rel="stylesheet" href="./css/base.css">
+<link rel="stylesheet" href="./css/heat_matrix.css">
+<link rel="stylesheet" href="./css/heat_std.css">
+</head>
+<body>
+    <div id="container">
+        <div id="op-container">
+            <div id="heat_p" class="heat active" onclick="selectHeat('heat_p')">heat_p</div>
+            <div id="heat_m" class="heat" onclick="selectHeat('heat_m')">heat_m</div>
+        </div>
+
+        <div id="canvasScroll">
+            <div id="stage">
+                <!-- 总量参照区域 -->
+                <div id="refRow">
+                    <div id="refSpacer">行业热度聚合统计</div>
+                    <canvas id="refCanvas"></canvas>
+                </div>
+                <!-- 热力矩阵区域 -->
+                <div id="bottomRow">
+                    <canvas id="labelCanvas"></canvas>
+                    <div id="rightBox">
+                        <canvas id="heatCanvas"></canvas>
+                        <div id="tip"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- 数据源 -->
+<script src="./indStatData.js"></script>
+<script src="./indStatStdData.js"></script>
+
+<!-- 公共DOM、全局变量、公共工具函数 -->
+<script>
+const canvas = document.getElementById("heatCanvas");
+const ctx = canvas.getContext("2d");
+const labelCanvas = document.getElementById("labelCanvas");
+const lctx = labelCanvas.getContext("2d");
+const refCanvas = document.getElementById("refCanvas");
+const rctx = refCanvas.getContext("2d");
+const tipDom = document.getElementById("tip");
+
+let rawData = [];
+let fullRows = [];
+let dateList = [];
+let indList = [];
+let dateIndexMap = new Map();
+let indIndexMap = new Map();
+let statMap = {};
+
+// 原：const cellW = 30;
+let cellW = 30;          // 改成 let，供缩放动态调整
+const cellH = 9.5;
+
+// const cellW = 30;
+// const cellH = 9.5;
+const labelW = 60;
+const yearRowH = 16;
+const dateRowH = 14;
+const headerH = yearRowH + dateRowH;
+const refH = 90;
+
+let heat_x = "heat_p";
+let hoverXi = null;
+let hoverYi = null;
+
+// 公共工具
+function heat2rgb(v) {
+    v = Math.max(1, Math.min(100, v));
+    const dev = v - 50;
+    const maxDev = 50;
+    const ratio = Math.abs(dev) / maxDev;
+    const t = Math.pow(ratio, 0.38);
+
+    if (dev < 0) {
+        const light = 100 - t * 80;
+        return `hsl(120, 100%, ${light}%)`;
+    } else if (dev > 0) {
+        const light = 100 - t * 50;
+        return `hsl(0, 100%, ${light}%)`;
+    } else {
+        return `hsl(0, 0%, 100%)`;
+    }
+}
+function getYearStr(dateStr) {
+    const arr = dateStr.split("-");
+    return arr[0];
+}
+function getMonthDayStr(dateStr) {
+    const arr = dateStr.split("-");
+    return arr[1] + "-" + arr[2];
+}
+function getDayStr(dateStr){
+    return dateStr.split("-").pop();
+}
+function selectHeat(mode){
+    heat_x = mode;
+    document.getElementById("heat_p").classList.toggle("active", mode === "heat_p");
+    document.getElementById("heat_m").classList.toggle("active", mode === "heat_m");
+    applyMode();
+    render();
+}
+function applyMode(){
+    rawData = fullRows.map(row => ({
+        date: row.date,
+        industry: row.industry,
+        heat: heat_x === "heat_p" ? row.hp : row.hm
+    }));
+}
+</script>
+
+<!-- 模块加载 -->
+<script src="./js/heat_matrix.js"></script>
+<script src="./js/heat_std.js"></script>
+
+<!-- 初始化入口 -->
+<script>
+parseStatStdCSV(typeof indStatStdTxt !== "undefined" ? indStatStdTxt : "");
+parseStatCSV(typeof indStatTxt !== "undefined" ? indStatTxt : "");
+</script>
+</body>
+</html>
