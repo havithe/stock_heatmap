@@ -1,0 +1,15 @@
+#bottomRow{
+    display:inline-flex;
+    align-items:flex-start;
+}
+#labelCanvas{
+    position:sticky;
+    left:0;
+    z-index:3;
+    background:#fff;
+    flex:0 0 auto;
+}
+#rightBox{
+    position:relative;
+    display:inline-block;
+}

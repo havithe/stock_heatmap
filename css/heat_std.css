@@ -1,0 +1,13 @@
+#refRow{
+    display:inline-flex;
+    align-items:flex-start;
+}
+#refSpacer{
+    padding-top: 5px;
+    text-align: center;
+    font-size: 16px;
+    font-style: normal;
+    width: 60px;
+    flex: 0 0 auto;
+    background: #fff;
+}
